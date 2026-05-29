@@ -1,0 +1,17 @@
+{
+  "name": "guardian-agent",
+  "version": "1.0.0",
+  "description": "AI-powered spending delegate for MetaMask Smart Accounts",
+  "private": true,
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "compile": "cd contracts && npm run compile",
+    "test": "cd contracts && npm test",
+    "deploy:local": "cd contracts && npm run deploy:local",
+    "deploy:sepolia": "cd contracts && npm run deploy:sepolia",
+    "deploy:base": "cd contracts && npm run deploy:base",
+    "backend": "cd backend && node server.js",
+    "frontend": "cd frontend && npm run dev",
+    "node": "cd contracts && npx hardhat node"
+  }
+}

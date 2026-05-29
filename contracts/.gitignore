@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Hardhat
+cache/
+artifacts/
+
+# Environment
+.env
+.env.local
+
+# Coverage
+coverage/
+coverage.json
+typechain/
+typechain-types/

@@ -1,0 +1,247 @@
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feedHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.feedTitle {
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.feedActions {
+  display: flex;
+  gap: 8px;
+}
+
+.refreshBtn, .summaryBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  padding: 5px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+}
+
+.refreshBtn:hover:not(:disabled) { border-color: var(--text-muted); color: var(--text-primary); }
+
+.summaryBtn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.summaryBox {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: slide-up 200ms ease;
+}
+
+.summaryLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse-dot 2s ease infinite;
+}
+
+.summaryText {
+  font-size: 12px;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+/* Live events */
+.liveEvent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  border: 1px solid;
+  font-size: 11px;
+  animation: slide-up 150ms ease;
+}
+
+.live_execution_start {
+  background: var(--amber-bg);
+  border-color: rgba(255, 181, 71, 0.3);
+}
+
+.live_execution_complete {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+.live_evaluation {
+  background: var(--blue-bg);
+  border-color: rgba(77, 158, 255, 0.25);
+}
+
+.liveTag {
+  font-size: 9px;
+  background: var(--accent);
+  color: var(--bg-base);
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  animation: pulse-dot 1s ease infinite;
+}
+
+.liveType { color: var(--text-primary); }
+.liveAddr { color: var(--text-secondary); flex: 1; }
+.liveTime { color: var(--text-muted); margin-left: auto; }
+
+.loading, .noActivity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
+  color: var(--text-muted);
+  font-size: 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: var(--text-muted);
+  font-size: 12px;
+  border: 1px dashed var(--border-light);
+  border-radius: var(--radius-lg);
+}
+
+.execList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.execItem {
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid;
+  animation: slide-up 150ms ease;
+}
+
+.execSuccess {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+.execFailed {
+  background: var(--red-bg);
+  border-color: var(--red-dim);
+  opacity: 0.8;
+}
+
+.execHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.execStatus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.execDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.dotGreen { background: var(--accent); }
+.dotRed { background: var(--red); }
+
+.execVerb {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.execTime {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.execDetails {
+  display: flex;
+  gap: 16px;
+}
+
+.execRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.execLabel {
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.execVal {
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.reason {
+  padding: 8px 10px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.reasonLabel {
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.reasonText {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  font-style: italic;
+}

@@ -1,0 +1,4 @@
+{
+  "GuardianPolicy": "DEPLOY_AND_REPLACE",
+  "MockSmartAccount": "DEPLOY_AND_REPLACE"
+}

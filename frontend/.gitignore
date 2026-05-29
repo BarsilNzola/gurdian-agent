@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment
+.env
+.env.local
+
+# Vite
+.vite/
+
+# ABIs - same as backend, keep placeholder versions tracked
+# src/lib/abis/addresses.json  <- keep tracked
