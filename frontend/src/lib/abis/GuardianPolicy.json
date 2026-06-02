@@ -1,192 +1,834 @@
 [
   {
-    "type": "event",
-    "name": "PolicyCreated",
     "inputs": [
-      { "name": "policyId", "type": "bytes32", "indexed": true },
-      { "name": "owner", "type": "address", "indexed": true },
-      { "name": "delegate", "type": "address", "indexed": true },
-      { "name": "dailyLimitWei", "type": "uint256", "indexed": false },
-      { "name": "expiresAt", "type": "uint256", "indexed": false }
-    ]
-  },
-  {
-    "type": "event",
-    "name": "PolicyRevoked",
-    "inputs": [
-      { "name": "policyId", "type": "bytes32", "indexed": true },
-      { "name": "owner", "type": "address", "indexed": true }
-    ]
-  },
-  {
-    "type": "event",
-    "name": "PolicyPaused",
-    "inputs": [
-      { "name": "policyId", "type": "bytes32", "indexed": true },
-      { "name": "paused", "type": "bool", "indexed": false }
-    ]
-  },
-  {
-    "type": "event",
-    "name": "ExecutionAttempted",
-    "inputs": [
-      { "name": "policyId", "type": "bytes32", "indexed": true },
-      { "name": "target", "type": "address", "indexed": true },
-      { "name": "value", "type": "uint256", "indexed": false },
-      { "name": "success", "type": "bool", "indexed": false },
-      { "name": "reason", "type": "string", "indexed": false }
-    ]
-  },
-  {
-    "type": "function",
-    "name": "createPolicy",
-    "stateMutability": "nonpayable",
-    "inputs": [
-      { "name": "smartAccount", "type": "address" },
-      { "name": "delegate", "type": "address" },
-      { "name": "dailyLimitWei", "type": "uint256" },
-      { "name": "perTxLimitWei", "type": "uint256" },
-      { "name": "allowedTargets", "type": "address[]" },
-      { "name": "expiresAt", "type": "uint256" }
-    ],
-    "outputs": [{ "name": "policyId", "type": "bytes32" }]
-  },
-  {
-    "type": "function",
-    "name": "revokePolicy",
-    "stateMutability": "nonpayable",
-    "inputs": [{ "name": "policyId", "type": "bytes32" }],
-    "outputs": []
-  },
-  {
-    "type": "function",
-    "name": "setPolicyActive",
-    "stateMutability": "nonpayable",
-    "inputs": [
-      { "name": "policyId", "type": "bytes32" },
-      { "name": "active", "type": "bool" }
-    ],
-    "outputs": []
-  },
-  {
-    "type": "function",
-    "name": "updateDailyLimit",
-    "stateMutability": "nonpayable",
-    "inputs": [
-      { "name": "policyId", "type": "bytes32" },
-      { "name": "newDailyLimitWei", "type": "uint256" }
-    ],
-    "outputs": []
-  },
-  {
-    "type": "function",
-    "name": "updateAllowedTargets",
-    "stateMutability": "nonpayable",
-    "inputs": [
-      { "name": "policyId", "type": "bytes32" },
-      { "name": "newTargets", "type": "address[]" }
-    ],
-    "outputs": []
-  },
-  {
-    "type": "function",
-    "name": "executeWithinPolicy",
-    "stateMutability": "nonpayable",
-    "inputs": [
-      { "name": "policyId", "type": "bytes32" },
-      { "name": "target", "type": "address" },
-      { "name": "value", "type": "uint256" },
-      { "name": "callData", "type": "bytes" },
-      { "name": "agentReason", "type": "string" }
-    ],
-    "outputs": []
-  },
-  {
-    "type": "function",
-    "name": "getPolicy",
-    "stateMutability": "view",
-    "inputs": [{ "name": "policyId", "type": "bytes32" }],
-    "outputs": [
       {
-        "name": "",
-        "type": "tuple",
-        "components": [
-          { "name": "owner", "type": "address" },
-          { "name": "smartAccount", "type": "address" },
-          { "name": "delegate", "type": "address" },
-          { "name": "dailyLimitWei", "type": "uint256" },
-          { "name": "perTxLimitWei", "type": "uint256" },
-          { "name": "allowedTargets", "type": "address[]" },
-          { "name": "expiresAt", "type": "uint256" },
-          { "name": "active", "type": "bool" },
-          { "name": "createdAt", "type": "uint256" }
-        ]
-      }
-    ]
-  },
-  {
-    "type": "function",
-    "name": "getOwnerPolicies",
-    "stateMutability": "view",
-    "inputs": [{ "name": "owner", "type": "address" }],
-    "outputs": [{ "name": "", "type": "bytes32[]" }]
-  },
-  {
-    "type": "function",
-    "name": "getExecutions",
-    "stateMutability": "view",
-    "inputs": [{ "name": "policyId", "type": "bytes32" }],
-    "outputs": [
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
       {
-        "name": "",
-        "type": "tuple[]",
-        "components": [
-          { "name": "policyId", "type": "bytes32" },
-          { "name": "target", "type": "address" },
-          { "name": "value", "type": "uint256" },
-          { "name": "callData", "type": "bytes" },
-          { "name": "executedAt", "type": "uint256" },
-          { "name": "success", "type": "bool" },
-          { "name": "agentReason", "type": "string" }
-        ]
+        "internalType": "uint256",
+        "name": "attempted",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "remaining",
+        "type": "uint256"
       }
-    ]
+    ],
+    "name": "DailyLimitExceeded",
+    "type": "error"
   },
   {
-    "type": "function",
-    "name": "getRemainingDailyBudget",
-    "stateMutability": "view",
-    "inputs": [{ "name": "policyId", "type": "bytes32" }],
-    "outputs": [{ "name": "", "type": "uint256" }]
-  },
-  {
-    "type": "function",
-    "name": "isPolicyValid",
-    "stateMutability": "view",
-    "inputs": [{ "name": "policyId", "type": "bytes32" }],
-    "outputs": [{ "name": "", "type": "bool" }]
-  },
-  {
-    "type": "function",
-    "name": "policies",
-    "stateMutability": "view",
-    "inputs": [{ "name": "", "type": "bytes32" }],
-    "outputs": [
-      { "name": "owner", "type": "address" },
-      { "name": "smartAccount", "type": "address" },
-      { "name": "delegate", "type": "address" },
-      { "name": "dailyLimitWei", "type": "uint256" },
-      { "name": "perTxLimitWei", "type": "uint256" },
-      { "name": "expiresAt", "type": "uint256" },
-      { "name": "active", "type": "bool" },
-      { "name": "createdAt", "type": "uint256" }
-    ]
-  },
-  {
-    "type": "function",
-    "name": "policyCount",
-    "stateMutability": "view",
     "inputs": [],
-    "outputs": [{ "name": "", "type": "uint256" }]
+    "name": "InvalidPolicy",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "address",
+        "name": "caller",
+        "type": "address"
+      }
+    ],
+    "name": "NotDelegate",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "address",
+        "name": "caller",
+        "type": "address"
+      }
+    ],
+    "name": "NotOwner",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint256",
+        "name": "attempted",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "limit",
+        "type": "uint256"
+      }
+    ],
+    "name": "PerTxLimitExceeded",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "PolicyExpired",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "PolicyInactive",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "PolicyNotFound",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ReentrancyGuardReentrantCall",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "address",
+        "name": "target",
+        "type": "address"
+      }
+    ],
+    "name": "TargetNotAllowed",
+    "type": "error"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "address[]",
+        "name": "newTargets",
+        "type": "address[]"
+      }
+    ],
+    "name": "AllowedTargetsUpdated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "newLimit",
+        "type": "uint256"
+      }
+    ],
+    "name": "DailyLimitUpdated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "target",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "value",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "success",
+        "type": "bool"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "reason",
+        "type": "string"
+      }
+    ],
+    "name": "ExecutionAttempted",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "delegate",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "dailyLimitWei",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "expiresAt",
+        "type": "uint256"
+      }
+    ],
+    "name": "PolicyCreated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "paused",
+        "type": "bool"
+      }
+    ],
+    "name": "PolicyPaused",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+      }
+    ],
+    "name": "PolicyRevoked",
+    "type": "event"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "smartAccount",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "delegate",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "dailyLimitWei",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "perTxLimitWei",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address[]",
+        "name": "allowedTargets",
+        "type": "address[]"
+      },
+      {
+        "internalType": "uint256",
+        "name": "expiresAt",
+        "type": "uint256"
+      }
+    ],
+    "name": "createPolicy",
+    "outputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "name": "dailySpent",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "name": "dailySpentReset",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "name": "delegatePolicies",
+    "outputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "address",
+        "name": "target",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "value",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bytes",
+        "name": "callData",
+        "type": "bytes"
+      },
+      {
+        "internalType": "string",
+        "name": "agentReason",
+        "type": "string"
+      }
+    ],
+    "name": "executeWithinPolicy",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "name": "executions",
+    "outputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "address",
+        "name": "target",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "value",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bytes",
+        "name": "callData",
+        "type": "bytes"
+      },
+      {
+        "internalType": "uint256",
+        "name": "executedAt",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bool",
+        "name": "success",
+        "type": "bool"
+      },
+      {
+        "internalType": "string",
+        "name": "agentReason",
+        "type": "string"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "delegate",
+        "type": "address"
+      }
+    ],
+    "name": "getDelegatePolicies",
+    "outputs": [
+      {
+        "internalType": "bytes32[]",
+        "name": "",
+        "type": "bytes32[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "getExecutions",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "bytes32",
+            "name": "policyId",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "address",
+            "name": "target",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "value",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes",
+            "name": "callData",
+            "type": "bytes"
+          },
+          {
+            "internalType": "uint256",
+            "name": "executedAt",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bool",
+            "name": "success",
+            "type": "bool"
+          },
+          {
+            "internalType": "string",
+            "name": "agentReason",
+            "type": "string"
+          }
+        ],
+        "internalType": "struct PolicyExecution[]",
+        "name": "",
+        "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+      }
+    ],
+    "name": "getOwnerPolicies",
+    "outputs": [
+      {
+        "internalType": "bytes32[]",
+        "name": "",
+        "type": "bytes32[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "getPolicy",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "address",
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "smartAccount",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "delegate",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "dailyLimitWei",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "perTxLimitWei",
+            "type": "uint256"
+          },
+          {
+            "internalType": "address[]",
+            "name": "allowedTargets",
+            "type": "address[]"
+          },
+          {
+            "internalType": "uint256",
+            "name": "expiresAt",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bool",
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "internalType": "uint256",
+            "name": "createdAt",
+            "type": "uint256"
+          }
+        ],
+        "internalType": "struct SpendingPolicy",
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "getRemainingDailyBudget",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "isPolicyValid",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "name": "ownerPolicies",
+    "outputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "name": "policies",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "smartAccount",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "delegate",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "dailyLimitWei",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "perTxLimitWei",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "expiresAt",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bool",
+        "name": "active",
+        "type": "bool"
+      },
+      {
+        "internalType": "uint256",
+        "name": "createdAt",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "policyCount",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "revokePolicy",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "bool",
+        "name": "active",
+        "type": "bool"
+      }
+    ],
+    "name": "setPolicyActive",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "address[]",
+        "name": "newTargets",
+        "type": "address[]"
+      }
+    ],
+    "name": "updateAllowedTargets",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "policyId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint256",
+        "name": "newDailyLimitWei",
+        "type": "uint256"
+      }
+    ],
+    "name": "updateDailyLimit",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
   }
 ]

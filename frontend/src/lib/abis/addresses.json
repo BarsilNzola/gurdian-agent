@@ -1,4 +1,4 @@
 {
-  "GuardianPolicy": "DEPLOY_AND_REPLACE",
-  "MockSmartAccount": "DEPLOY_AND_REPLACE"
+  "GuardianPolicy": "0xEBBf602115Ccb466B4831777A5C7854dcC7c8283",
+  "MockSmartAccount": "0xD73A6De050C7740E778573D31cB0319557A9E4b4"
 }
