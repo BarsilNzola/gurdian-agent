@@ -17,9 +17,17 @@ const addresses = require("./abis/addresses.json");
  */
 class GuardianAgent {
   constructor({ rpcUrl, agentPrivateKey, veniceApiKey, veniceModel, oneShotUrl, chainId }) {
-    this.provider = new ethers.JsonRpcProvider(rpcUrl);
-    this.agentWallet = new ethers.Wallet(agentPrivateKey, this.provider);
     this.chainId = Number(chainId);
+    const network = new ethers.Network(
+      this.chainId === 11155111 ? "sepolia" : this.chainId === 84532 ? "base-sepolia" : "unknown",
+      this.chainId
+    );
+    this.provider = new ethers.JsonRpcProvider(rpcUrl, network, {
+      polling: true,
+      pollingInterval: 12000,
+      staticNetwork: network,
+    });
+    this.agentWallet = new ethers.Wallet(agentPrivateKey, this.provider);
 
     this.venice = new VeniceClient(veniceApiKey, veniceModel || "llama-3.3-70b");
     this.oneshot = new OneShotClient(oneShotUrl);

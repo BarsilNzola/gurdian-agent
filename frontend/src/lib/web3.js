@@ -6,22 +6,31 @@ import addresses from "./abis/addresses.json";
 // Provider helpers
 // ---------------------------------------------------
 
+// Returns the best available injected provider.
+// Prefers window.__guardianProvider which is set by useWallet via EIP-6963,
+// then falls back to window.ethereum.
+function getInjectedProvider() {
+  if (window.__guardianProvider) return window.__guardianProvider;
+  if (window.ethereum) return window.ethereum;
+  throw new Error("No wallet detected. Install MetaMask.");
+}
+
 export function getBrowserProvider() {
-  if (!window.ethereum) throw new Error("No wallet detected. Install MetaMask.");
-  return new ethers.BrowserProvider(window.ethereum);
+  return new ethers.BrowserProvider(getInjectedProvider());
 }
 
 export async function getSigner() {
   const provider = getBrowserProvider();
+  await provider.send("eth_requestAccounts", []);
   return provider.getSigner();
 }
 
 export async function getReadProvider() {
-  // Use browser wallet RPC if available, otherwise public fallback
-  if (window.ethereum) {
-    return new ethers.BrowserProvider(window.ethereum);
+  try {
+    return new ethers.BrowserProvider(getInjectedProvider());
+  } catch {
+    return new ethers.JsonRpcProvider("https://rpc.sepolia.org");
   }
-  return new ethers.JsonRpcProvider("https://rpc.sepolia.org");
 }
 
 // ---------------------------------------------------
@@ -39,20 +48,12 @@ export async function getGuardianContract(withSigner = false) {
 
 // ---------------------------------------------------
 // ERC-7715 permission grant helpers
-// These interact with MetaMask Smart Accounts Kit
 // ---------------------------------------------------
 
-/**
- * Request ERC-7715 permissions from MetaMask.
- * This is the core MetaMask Smart Accounts Kit integration.
- * The user approves granular permissions in the MetaMask popup.
- */
 export async function requestERC7715Permissions({ delegate, dailyLimitWei, allowedTargets, expiresAt }) {
-  if (!window.ethereum) throw new Error("MetaMask not found");
+  const provider = getInjectedProvider();
 
-  // ERC-7715 wallet_grantPermissions call
-  // Spec: https://eips.ethereum.org/EIPS/eip-7715
-  const permissions = await window.ethereum.request({
+  const permissions = await provider.request({
     method: "wallet_grantPermissions",
     params: [
       {
@@ -69,19 +70,17 @@ export async function requestERC7715Permissions({ delegate, dailyLimitWei, allow
             required: true,
           },
           ...(allowedTargets && allowedTargets.length > 0
-            ? [
-                {
-                  type: "contract-call",
-                  data: {
-                    address: allowedTargets,
-                    functions: [], // allow all functions on these contracts
-                  },
-                  required: false,
+            ? [{
+                type: "contract-call",
+                data: {
+                  address: allowedTargets,
+                  functions: [],
                 },
-              ]
+                required: false,
+              }]
             : []),
         ],
-        expiry: expiresAt || Math.floor(Date.now() / 1000) + 86400 * 30, // 30 days default
+        expiry: expiresAt || Math.floor(Date.now() / 1000) + 86400 * 30,
       },
     ],
   });
@@ -89,10 +88,6 @@ export async function requestERC7715Permissions({ delegate, dailyLimitWei, allow
   return permissions;
 }
 
-/**
- * Create a spending policy on-chain via the GuardianPolicy contract.
- * Called after the user grants ERC-7715 permissions in MetaMask.
- */
 export async function createOnChainPolicy({
   smartAccount,
   delegate,
@@ -105,9 +100,7 @@ export async function createOnChainPolicy({
 
   const dailyLimitWei = ethers.parseEther(dailyLimitEth.toString());
   const perTxLimitWei = ethers.parseEther(perTxLimitEth.toString());
-  const expiry = expiresAt
-    ? Math.floor(new Date(expiresAt).getTime() / 1000)
-    : 0;
+  const expiry = expiresAt ? Math.floor(new Date(expiresAt).getTime() / 1000) : 0;
 
   const tx = await contract.createPolicy(
     smartAccount,
@@ -121,13 +114,7 @@ export async function createOnChainPolicy({
 
   const receipt = await tx.wait();
   const event = receipt.logs
-    .map((log) => {
-      try {
-        return contract.interface.parseLog(log);
-      } catch {
-        return null;
-      }
-    })
+    .map((log) => { try { return contract.interface.parseLog(log); } catch { return null; } })
     .find((e) => e?.name === "PolicyCreated");
 
   if (!event) throw new Error("PolicyCreated event not found in receipt");
@@ -139,18 +126,12 @@ export async function createOnChainPolicy({
   };
 }
 
-/**
- * Revoke a policy on-chain.
- */
 export async function revokeOnChainPolicy(policyId) {
   const contract = await getGuardianContract(true);
   const tx = await contract.revokePolicy(policyId);
   return tx.wait();
 }
 
-/**
- * Toggle policy active state.
- */
 export async function setPolicyActive(policyId, active) {
   const contract = await getGuardianContract(true);
   const tx = await contract.setPolicyActive(policyId, active);
